@@ -6,10 +6,6 @@ default_versions:
 pre_package: scripts/build.sh
 url_to_dependency_map: []
 dependency_deprecation_dates:
-- version_line: 18.x.x
-  name: node
-  date: 2025-04-30
-  link: https://github.com/nodejs/Release
 - version_line: 3.3.x
   name: ruby
   date: 2027-03-31
