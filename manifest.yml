@@ -57,6 +57,22 @@ dependencies:
   - cflinuxfs5
   source: https://github.com/jruby/jruby/releases/download/9.4.15.0/jruby-src-9.4.15.0.zip
   source_sha256: b7d3b5792c968fcb1b211bf759a82d857f26b671e3ff312b31af3a72c3ebce6c
+- name: jruby
+  version: 10.0.8.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_10.0.8.1-ruby-3.4_linux_x64_cflinuxfs4_56795284.tgz
+  sha256: 56795284e1b3abe760cc6f19dcf4f79365df9d6d1159f8b422e4c87f829a7fc7
+  cf_stacks:
+  - cflinuxfs4
+  source: https://github.com/jruby/jruby/releases/download/10.0.8.1/jruby-src-10.0.8.1.zip
+  source_sha256: 125535254deb14dc5fc9c5117814c0a154ba504afeba7cda36b218e7204c5f1b
+- name: jruby
+  version: 10.0.8.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_10.0.8.1-ruby-3.4_linux_x64_cflinuxfs5_9f1c16a0.tgz
+  sha256: 9f1c16a0165369683b03988ffd7e6b2aeb7a82e862e908c794fb78cfbf85cf0c
+  cf_stacks:
+  - cflinuxfs5
+  source: https://github.com/jruby/jruby/releases/download/10.0.8.1/jruby-src-10.0.8.1.zip
+  source_sha256: 125535254deb14dc5fc9c5117814c0a154ba504afeba7cda36b218e7204c5f1b
 - name: node
   version: 24.23.0
   uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_24.23.0_linux_x64_cflinuxfs4_9a9cb529.tgz
