@@ -146,14 +146,14 @@ dependencies:
   source: https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz
   source_sha256: b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
 - name: rubygems
-  version: 3.6.8
-  uri: https://buildpacks.cloudfoundry.org/dependencies/rubygems/rubygems_3.6.8_linux_noarch_any-stack_7a02eb5e.tgz
-  sha256: 7a02eb5e5cf4ed6ad6a4245babf69f1f4c6acc1cbdf6d126dee8bf73dca7f8de
+  version: 4.1.2
+  uri: https://buildpacks.cloudfoundry.org/dependencies/rubygems/rubygems_4.1.2_linux_noarch_any-stack_a14090f8.tgz
+  sha256: a14090f804acce8faa5186a1882d6a9dda2de12981c4df57ee8c92936f2f73a1
   cf_stacks:
   - cflinuxfs4
   - cflinuxfs5
-  source: https://rubygems.org/rubygems/rubygems-3.6.8.tgz
-  source_sha256: da5340b42ba3ddc5ede4a6b948ffa5b409d48cb119e2937e27e4c0b13bf9c390
+  source: https://rubygems.org/rubygems/rubygems-4.1.2.tgz
+  source_sha256: baca21ce50a9685e66588b76ef9d09597448ddfeba8b65964f4f1c6df73e75d7
 - name: yarn
   version: 1.22.22
   uri: https://buildpacks.cloudfoundry.org/dependencies/yarn/yarn_1.22.22_linux_noarch_any-stack_b6132b86.tgz
