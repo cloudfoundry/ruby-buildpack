@@ -1,0 +1,5 @@
+---
+applications:
+- memory: 1G
+  timeout: 180
+  health-check-type: port

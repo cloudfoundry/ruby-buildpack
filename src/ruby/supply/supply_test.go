@@ -644,8 +644,7 @@ var _ = Describe("Supply", func() {
 
 		Context("app/.jdk does not exist", func() {
 			BeforeEach(func() {
-				mockManifest.EXPECT().AllDependencyVersions("openjdk").Return([]string{})
-				mockInstaller.EXPECT().InstallOnlyVersion("openjdk1.8-latest", gomock.Any()).Do(func(_, path string) error {
+				mockInstaller.EXPECT().InstallOnlyVersionWithStrip("openjdk", gomock.Any(), 1).Do(func(_, path string, _ int) error {
 					Expect(os.MkdirAll(filepath.Join(path, "bin"), 0755)).To(Succeed())
 					Expect(os.WriteFile(filepath.Join(path, "bin", "java"), []byte("java.exe"), 0755)).To(Succeed())
 					return nil
@@ -663,24 +662,6 @@ var _ = Describe("Supply", func() {
 				body, err := os.ReadFile(filepath.Join(depsDir, depsIdx, "profile.d", "jruby.sh"))
 				Expect(err).ToNot(HaveOccurred())
 				Expect(string(body)).To(ContainSubstring(`export JAVA_MEM=${JAVA_MEM:--Xmx${JVM_MAX_HEAP:-384}m}`))
-			})
-		})
-
-		Context("app/.jdk does not exist and openjdk (new naming) is available", func() {
-			BeforeEach(func() {
-				// Override the global AllDependencyVersions("openjdk") mock for this context
-				mockManifest.EXPECT().AllDependencyVersions("openjdk").Return([]string{"17.0.13"}).AnyTimes()
-				mockInstaller.EXPECT().InstallOnlyVersionWithStrip("openjdk", gomock.Any(), 1).Do(func(_, path string, _ int) error {
-					Expect(os.MkdirAll(filepath.Join(path, "bin"), 0755)).To(Succeed())
-					Expect(os.WriteFile(filepath.Join(path, "bin", "java"), []byte("java.exe"), 0755)).To(Succeed())
-					return nil
-				})
-			})
-
-			It("installs and links the JDK using new openjdk naming (cflinuxfs5)", func() {
-				Expect(supplier.InstallJVM()).To(Succeed())
-				Expect(filepath.Join(depsDir, depsIdx, "jvm", "bin", "java")).To(BeAnExistingFile())
-				Expect(filepath.Join(depsDir, depsIdx, "bin", "java")).To(BeAnExistingFile())
 			})
 		})
 	})
@@ -1099,6 +1080,33 @@ var _ = Describe("Supply", func() {
 			It("does NOT install yarn", func() {
 				Expect(supplier.InstallYarn()).To(Succeed())
 				Expect(filepath.Join(depsDir, depsIdx, "bin", "yarn")).ToNot(BeAnExistingFile())
+			})
+		})
+		Context("app has yarn.lock and .yarnrc.yml files (Yarn Berry)", func() {
+			BeforeEach(func() {
+				Expect(os.WriteFile(filepath.Join(buildDir, "yarn.lock"), []byte("contents"), 0644)).To(Succeed())
+				Expect(os.WriteFile(filepath.Join(buildDir, ".yarnrc.yml"), []byte("yarnPath: .yarn/releases/yarn-4.18.0.cjs\n"), 0644)).To(Succeed())
+			})
+			It("installs yarn-berry instead of yarn, and shims a yarn wrapper script", func() {
+				mockInstaller.EXPECT().InstallOnlyVersion("yarn-berry", gomock.Any()).Do(func(_, installDir string) error {
+					Expect(os.MkdirAll(installDir, 0755)).To(Succeed())
+					Expect(os.WriteFile(filepath.Join(installDir, "yarn-berry-4.18.0.js"), []byte("#!/usr/bin/env node\n"), 0644)).To(Succeed())
+					return nil
+				})
+				Expect(supplier.InstallYarn()).To(Succeed())
+
+				yarnBerryInstallDir := filepath.Join(depsDir, depsIdx, "yarn-berry")
+				link, err := os.Readlink(filepath.Join(depsDir, depsIdx, "bin", "yarn"))
+				Expect(err).ToNot(HaveOccurred())
+				Expect(link).To(Equal("../yarn-berry/bin/yarn"))
+
+				shimContents, err := os.ReadFile(filepath.Join(yarnBerryInstallDir, "bin", "yarn"))
+				Expect(err).ToNot(HaveOccurred())
+				Expect(string(shimContents)).To(ContainSubstring(`exec node "` + filepath.Join(yarnBerryInstallDir, "yarn-berry-4.18.0.js") + `" "$@"`))
+
+				info, err := os.Stat(filepath.Join(yarnBerryInstallDir, "bin", "yarn"))
+				Expect(err).ToNot(HaveOccurred())
+				Expect(info.Mode().Perm()&0111).ToNot(BeZero(), "shim script should be executable")
 			})
 		})
 	})

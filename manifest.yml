@@ -2,18 +2,14 @@
 language: ruby
 default_versions:
 - name: ruby
-  version: 3.2.x
+  version: 3.4.x
 pre_package: scripts/build.sh
 url_to_dependency_map: []
 dependency_deprecation_dates:
-- version_line: 18.x.x
+- version_line: 24.x.x
   name: node
-  date: 2025-04-30
+  date: 2028-04-30
   link: https://github.com/nodejs/Release
-- version_line: 3.2.x
-  name: ruby
-  date: 2026-03-31
-  link: https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/
 - version_line: 3.3.x
   name: ruby
   date: 2027-03-31
@@ -22,6 +18,10 @@ dependency_deprecation_dates:
   name: ruby
   date: 2028-03-31
   link: https://www.ruby-lang.org/en/news/2024/12/25/ruby-3-4-0-released/
+- version_line: 4.0.x
+  name: ruby
+  date: 2029-03-31
+  link: https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/
 dependencies:
 - name: bundler
   version: 2.6.5
@@ -30,7 +30,6 @@ dependencies:
   cf_stacks:
   - cflinuxfs4
   - cflinuxfs5
-  - cflinuxfs3
   source: https://github.com/rubygems/rubygems/tree/master/bundlertree/v2.6.5
   source_sha256: 9d0eef5779ee569c43f317484f034081f58e9cf7529af6cd59d15266e46a72a3
 - name: bundler
@@ -43,182 +42,118 @@ dependencies:
   source: https://github.com/rubygems/rubygems/tree/master/bundlertree/v2.7.2
   source_sha256: 1decaf9e2e1acb91b6586a2925c8f3f6da2334a82731a62ff2ded1b83c283871
 - name: jruby
-  version: 9.4.8.0
-  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_9.4.8.0-ruby-3.1_linux_x64_cflinuxfs3_70896f95.tgz
-  sha256: 70896f95619b2244e68342aae3e596792bcd3d748333084640d1d7ea56cb1905
-  cf_stacks:
-  - cflinuxfs3
-  source: https://s3.amazonaws.com/jruby.org/downloads/9.4.8.0/jruby-src-9.4.8.0.tar.gz
-  source_sha256: d1a7abb31bd02335cf0e26e3de54e2f82232044c0b6e59bd336a00cab8e1e211
-- name: jruby
-  version: 9.4.14.0
-  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_9.4.14.0-ruby-3.1_linux_x64_cflinuxfs4_d7e5d1a2.tgz
-  sha256: d7e5d1a2b8bfbd37461c4f2a689ecebe6470d094413c7cb41d0837f28e07e62d
+  version: 10.0.8.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_10.0.8.1-ruby-3.4_linux_x64_cflinuxfs4_56795284.tgz
+  sha256: 56795284e1b3abe760cc6f19dcf4f79365df9d6d1159f8b422e4c87f829a7fc7
   cf_stacks:
   - cflinuxfs4
-  source: https://github.com/jruby/jruby/releases/download/9.4.14.0/jruby-src-9.4.14.0.zip
-  source_sha256: 400086b33f701a47dc28c5965d5a408bc2740301a5fb3b545e37abaa002ccdf8
+  source: https://github.com/jruby/jruby/releases/download/10.0.8.1/jruby-src-10.0.8.1.zip
+  source_sha256: 125535254deb14dc5fc9c5117814c0a154ba504afeba7cda36b218e7204c5f1b
 - name: jruby
-  version: 9.4.14.0
-  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_9.4.14.0-ruby-3.1_linux_x64_cflinuxfs5_399dd9d1.tgz
-  sha256: 399dd9d1ee75c5abcb8b7308393de2d8e4f88c163a86c93b417c73dba7df634a
+  version: 10.0.8.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_10.0.8.1-ruby-3.4_linux_x64_cflinuxfs5_9f1c16a0.tgz
+  sha256: 9f1c16a0165369683b03988ffd7e6b2aeb7a82e862e908c794fb78cfbf85cf0c
   cf_stacks:
   - cflinuxfs5
-  source: https://github.com/jruby/jruby/releases/download/9.4.14.0/jruby-src-9.4.14.0.zip
-  source_sha256: 400086b33f701a47dc28c5965d5a408bc2740301a5fb3b545e37abaa002ccdf8
-- name: node
-  version: 20.16.0
-  uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_20.16.0_linux_x64_cflinuxfs3_62df07a7.tgz
-  sha256: 62df07a7204df3504e2e4c6fe422fbbde88625085a6df04c665660d49afd1c42
-  cf_stacks:
-  - cflinuxfs3
-  source: https://nodejs.org/dist/v20.16.0/node-v20.16.0.tar.gz
-  source_sha256: 8f24bf9abe455a09ab30f9ae8edda1e945ed678a4b1c3b07ee0f901fdc0ff4fd
-- name: node
-  version: 24.14.0
-  uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_24.14.0_linux_x64_cflinuxfs4_d8daa33a.tgz
-  sha256: d8daa33a8983513807de8e4105004e562806520f522ecf3d33a9f329fa768a64
+  source: https://github.com/jruby/jruby/releases/download/10.0.8.1/jruby-src-10.0.8.1.zip
+  source_sha256: 125535254deb14dc5fc9c5117814c0a154ba504afeba7cda36b218e7204c5f1b
+- name: jruby
+  version: 10.1.3.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_10.1.3.1-ruby-4.0_linux_x64_cflinuxfs4_2cdb2f59.tgz
+  sha256: 2cdb2f5908fae535333e110bf99f0c31b37759b0e216ada6f03a8168b548949a
   cf_stacks:
   - cflinuxfs4
-  source: https://nodejs.org/dist/v24.14.0/node-v24.14.0.tar.gz
-  source_sha256: 852c73dd5b6ba15b231d036da6312dbcdabd6295adc3940586f3187b77731cf3
-- name: node
-  version: 24.14.0
-  uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_24.14.0_linux_x64_cflinuxfs5_16c6405c.tgz
-  sha256: 16c6405c1acd2b3fb2bdc1a9899ba3ec43cc4ee7c4c185e898c57c1b1ba73c61
+  source: https://github.com/jruby/jruby/releases/download/10.1.3.1/jruby-src-10.1.3.1.zip
+  source_sha256: 9ff3566481d109d841eef07a1b82bb61d878285bb0c9ca20db6c3c5a49f374e4
+- name: jruby
+  version: 10.1.3.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/jruby/jruby_10.1.3.1-ruby-4.0_linux_x64_cflinuxfs5_18d35822.tgz
+  sha256: 18d35822f0add449b955411cd3bd20e460db48414e1ed05114c1f0b1c48eab02
   cf_stacks:
   - cflinuxfs5
-  source: https://nodejs.org/dist/v24.14.0/node-v24.14.0.tar.gz
-  source_sha256: 852c73dd5b6ba15b231d036da6312dbcdabd6295adc3940586f3187b77731cf3
-- name: openjdk1.8-latest
-  version: 1.8.0
-  uri: https://java-buildpack.cloudfoundry.org/openjdk-jdk/bionic/x86_64/openjdk-jdk-1.8.0_242-bionic.tar.gz
-  sha256: dcb9fea2fc3a9b003031874ed17aa5d5a7ebbe397b276ecc8c814633003928fe
+  source: https://github.com/jruby/jruby/releases/download/10.1.3.1/jruby-src-10.1.3.1.zip
+  source_sha256: 9ff3566481d109d841eef07a1b82bb61d878285bb0c9ca20db6c3c5a49f374e4
+- name: node
+  version: 24.24.0
+  uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_24.24.0_linux_x64_cflinuxfs4_08b2b5f5.tgz
+  sha256: '08b2b5f59637b3fae381db902300ae00dd0c179ee833fb68de3ea7fb6abe12ab'
   cf_stacks:
-  - cflinuxfs3
   - cflinuxfs4
-  source: https://java-buildpack.cloudfoundry.org/openjdk-jdk/bionic/x86_64/openjdk-jdk-1.8.0_242-bionic.tar.gz
-  source_sha256: dcb9fea2fc3a9b003031874ed17aa5d5a7ebbe397b276ecc8c814633003928fe
+  source: https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz
+  source_sha256: df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180
+- name: node
+  version: 24.24.0
+  uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_24.24.0_linux_x64_cflinuxfs5_1f56be13.tgz
+  sha256: 1f56be13a4aab874238069930045981892387d5eb46c3bf79bf2460d8e81250b
+  cf_stacks:
+  - cflinuxfs5
+  source: https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.gz
+  source_sha256: df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180
+- name: node
+  version: 26.15.1
+  uri: https://buildpacks.cloudfoundry.org/dependencies/node/node_26.15.1_linux_x64_cflinuxfs5_003c0186.tgz
+  sha256: 003c01861d84fb46b028c8f5461fd73785ea5f9f6f6a49e058c7247626da2bf4
+  cf_stacks:
+  - cflinuxfs5
+  source: https://nodejs.org/dist/v26.15.1/node-v26.15.1.tar.gz
+  source_sha256: 3808a6e303b9b02b02e559560489b21ea4e893defa0fbe2e99340ca551b928aa
 - name: openjdk
-  version: 17.0.13
-  uri: https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jre_x64_linux_hotspot_17.0.13_11.tar.gz
-  sha256: 4086cc7cb2d9e7810141f255063caad10a8a018db5e6b47fa5394c506ab65bff
+  version: 21.0.13.1+5
+  uri: https://buildpacks.cloudfoundry.org/dependencies/openjdk/openjdk_21.0.13.1%2B5_linux_x64_cflinuxfs4_99d36865.tgz
+  sha256: 99d36865ef3d3ba73ce5a95cf59bef3f651e5fe29b5dffb3447a05d8426a13d8
+  cf_stacks:
+  - cflinuxfs4
+  - cflinuxfs5
+  source: https://github.com/bell-sw/Liberica/releases/download/21.0.13.1+5/bellsoft-jre21.0.13.1+5-linux-amd64.tar.gz
+  source_sha256: ''
+- name: ruby
+  version: 3.3.14
+  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.14_linux_x64_cflinuxfs4_da4fc2cc.tgz
+  sha256: da4fc2cc751b814d6f3acb572a35cc43358bb9847fc3df31263b6efb214f1bf8
+  cf_stacks:
+  - cflinuxfs4
+  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.tar.gz
+  source_sha256: d0438ee291b0cacaf97c7a71df4c939d7f3265c8c2d1b8ffe27311f71fc680b0
+- name: ruby
+  version: 3.3.14
+  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.14_linux_x64_cflinuxfs5_d43ec9cf.tgz
+  sha256: d43ec9cfe94cdcf2fe7875d9659f4b12f2a85c54319e3b2f42cdc03ad8963e29
   cf_stacks:
   - cflinuxfs5
-  source: https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jre_x64_linux_hotspot_17.0.13_11.tar.gz
-  source_sha256: 4086cc7cb2d9e7810141f255063caad10a8a018db5e6b47fa5394c506ab65bff
+  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.14.tar.gz
+  source_sha256: d0438ee291b0cacaf97c7a71df4c939d7f3265c8c2d1b8ffe27311f71fc680b0
 - name: ruby
-  version: 3.2.8
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.2.8_linux_x64_cflinuxfs3_f36a7c8d.tgz
-  sha256: f36a7c8d727664a7f4dd01911aaa1d5aa19f55f6d4612e4511d5415a5727d45c
-  cf_stacks:
-  - cflinuxfs3
-  source: https://cache.ruby-lang.org/pub/ruby/3.2/ruby-3.2.8.tar.gz
-  source_sha256: 77acdd8cfbbe1f8e573b5e6536e03c5103df989dc05fa68c70f011833c356075
-- name: ruby
-  version: 3.2.9
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.2.9_linux_x64_cflinuxfs3_07a57a76.tgz
-  sha256: 07a57a768e05655290bd9883c3e174a91078dd5773e7e95e5140db2332625ede
-  cf_stacks:
-  - cflinuxfs3
-  source: https://cache.ruby-lang.org/pub/ruby/3.2/ruby-3.2.9.tar.gz
-  source_sha256: abbad98db9aeb152773b0d35868e50003b8c467f3d06152577c4dfed9d88ed2a
-- name: ruby
-  version: 3.2.10
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.2.10_linux_x64_cflinuxfs4_d9c68135.tgz
-  sha256: d9c681355eea394e3d71ae7576ecaaa4ec61f00c1a9a48e35ea86bbb94555042
+  version: 3.4.13
+  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.4.13_linux_x64_cflinuxfs4_afbd80f4.tgz
+  sha256: afbd80f4bae47eb4bfc696cfd9caa4f27616d7dcaeb044e7dd32f6e8a774582d
   cf_stacks:
   - cflinuxfs4
-  source: https://cache.ruby-lang.org/pub/ruby/3.2/ruby-3.2.10.tar.gz
-  source_sha256: 880acb05e08da8c559c56a13e512bae1b472da67c72ebb750c765f9c2134e689
+  source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz
+  source_sha256: d0d3bf3dd8c224a3c3b7ecd816a0f1b2cbcf4f87b5afcbdbe91d3fef177f351a
 - name: ruby
-  version: 3.2.11
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.2.11_linux_x64_cflinuxfs4_b9e6a6ac.tgz
-  sha256: b9e6a6acb4b38e2cb6d9b0612e40995d6c1e334d83a3dd720bbdd010defb19a0
-  cf_stacks:
-  - cflinuxfs4
-  source: https://cache.ruby-lang.org/pub/ruby/3.2/ruby-3.2.11.tar.gz
-  source_sha256: b3eeabd6636f334531db3ffdc3229eb05e524740e6c84fdc043720573cf2f8b2
-- name: ruby
-  version: 3.2.11
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.2.11_linux_x64_cflinuxfs5_3fda03fc.tgz
-  sha256: 3fda03fc87cc24749d7e3c339fe70d4eb0ac2a56cc59818972e697b3494e9325
+  version: 3.4.13
+  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.4.13_linux_x64_cflinuxfs5_568b1c3c.tgz
+  sha256: 568b1c3ce4597209089c7e6e34a2b6e0501dac368ab5dc7348a07019977cf01f
   cf_stacks:
   - cflinuxfs5
-  source: https://cache.ruby-lang.org/pub/ruby/3.2/ruby-3.2.11.tar.gz
-  source_sha256: b3eeabd6636f334531db3ffdc3229eb05e524740e6c84fdc043720573cf2f8b2
+  source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz
+  source_sha256: d0d3bf3dd8c224a3c3b7ecd816a0f1b2cbcf4f87b5afcbdbe91d3fef177f351a
 - name: ruby
-  version: 3.3.8
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.8_linux_x64_cflinuxfs3_96ff3869.tgz
-  sha256: 96ff386969ded747bdfd9a8488fba229a43488c64249653fba4fa4fb078933b5
-  cf_stacks:
-  - cflinuxfs3
-  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.8.tar.gz
-  source_sha256: 5ae28a87a59a3e4ad66bc2931d232dbab953d0aa8f6baf3bc4f8f80977c89cab
-- name: ruby
-  version: 3.3.9
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.9_linux_x64_cflinuxfs3_8387680f.tgz
-  sha256: 8387680f143c7f7d037612fe52c46269c8ebf4af350c3c27c79496bc4b8d77d8
-  cf_stacks:
-  - cflinuxfs3
-  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.9.tar.gz
-  source_sha256: d1991690a4e17233ec6b3c7844c1e1245c0adce3e00d713551d0458467b727b1
-- name: ruby
-  version: 3.3.10
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.10_linux_x64_cflinuxfs4_e27e64c4.tgz
-  sha256: e27e64c4ddb1d47225241c2d5429a2a5dae9db389e47e5280366ab0693dd0df9
+  version: 4.0.10
+  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_4.0.10_linux_x64_cflinuxfs4_94837051.tgz
+  sha256: 948370511589cc3da79b8b0f13bc0b6df5ef8567987eac222e6661043ee551d1
   cf_stacks:
   - cflinuxfs4
-  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.10.tar.gz
-  source_sha256: b555baa467a306cfc8e6c6ed24d0d27b27e9a1bed1d91d95509859eac6b0e928
+  source: https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz
+  source_sha256: b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
 - name: ruby
-  version: 3.3.11
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.11_linux_x64_cflinuxfs4_52f961c2.tgz
-  sha256: 52f961c2fcf7cf6d053b41010fcef6bda5149aa3eb64825b729399fa1c2e5ea5
-  cf_stacks:
-  - cflinuxfs4
-  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.11.tar.gz
-  source_sha256: 59f0fafb1a59a05dc3765117af3fa68e153eb48254708549f321c1e9e078d7a0
-- name: ruby
-  version: 3.3.11
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.3.11_linux_x64_cflinuxfs5_1c0767bd.tgz
-  sha256: 1c0767bd7442ae097bc17a6ef33dc76d138eca20b037d8543ff3702b975a213d
+  version: 4.0.10
+  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_4.0.10_linux_x64_cflinuxfs5_3207edad.tgz
+  sha256: 3207edadf2600e620433975b8d0df495303e38afbff7ddff13839fd0d50ac585
   cf_stacks:
   - cflinuxfs5
-  source: https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.11.tar.gz
-  source_sha256: 59f0fafb1a59a05dc3765117af3fa68e153eb48254708549f321c1e9e078d7a0
-- name: ruby
-  version: 3.4.4
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.4.4_linux_x64_cflinuxfs3_5ba66089.tgz
-  sha256: 5ba660891dc3208b04e221bb78d8574690a7df930212f6ef8c3719c8196f6932
-  cf_stacks:
-  - cflinuxfs3
-  source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.4.tar.gz
-  source_sha256: a0597bfdf312e010efd1effaa8d7f1d7833146fdc17950caa8158ffa3dcbfa85
-- name: ruby
-  version: 3.4.4
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.4.4_linux_x64_cflinuxfs4_5f8c8f1e.tgz
-  sha256: 5f8c8f1ec5527297a1649da993059b18f5b914f3f28afdde075f1110ce273c1d
-  cf_stacks:
-  - cflinuxfs4
-  source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.4.tar.gz
-  source_sha256: a0597bfdf312e010efd1effaa8d7f1d7833146fdc17950caa8158ffa3dcbfa85
-- name: ruby
-  version: 3.4.7
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.4.7_linux_x64_cflinuxfs3_72757c9c.tgz
-  sha256: 72757c9c9fd8ada603b6f76a121052228e60b49f67205b5d4df2db12fc089f78
-  cf_stacks:
-  - cflinuxfs3
-  source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.7.tar.gz
-  source_sha256: 23815a6d095696f7919090fdc3e2f9459b2c83d57224b2e446ce1f5f7333ef36
-- name: ruby
-  version: 3.4.7
-  uri: https://buildpacks.cloudfoundry.org/dependencies/ruby/ruby_3.4.7_linux_x64_cflinuxfs4_95d83a23.tgz
-  sha256: 95d83a23f3078b9dd59f485c896da7b8e789fc05b853e5bf4ad93d0d50d2410d
-  cf_stacks:
-  - cflinuxfs4
-  source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.7.tar.gz
-  source_sha256: 23815a6d095696f7919090fdc3e2f9459b2c83d57224b2e446ce1f5f7333ef36
+  source: https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz
+  source_sha256: b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
 - name: rubygems
   version: 3.6.8
   uri: https://buildpacks.cloudfoundry.org/dependencies/rubygems/rubygems_3.6.8_linux_noarch_any-stack_7a02eb5e.tgz
@@ -226,7 +161,6 @@ dependencies:
   cf_stacks:
   - cflinuxfs4
   - cflinuxfs5
-  - cflinuxfs3
   source: https://rubygems.org/rubygems/rubygems-3.6.8.tgz
   source_sha256: da5340b42ba3ddc5ede4a6b948ffa5b409d48cb119e2937e27e4c0b13bf9c390
 - name: yarn
@@ -238,6 +172,15 @@ dependencies:
   - cflinuxfs5
   source: https://github.com/yarnpkg/yarn/releases/download/v1.22.22/yarn-v1.22.22.tar.gz
   source_sha256: 88268464199d1611fcf73ce9c0a6c4d44c7d5363682720d8506f6508addf36a0
+- name: yarn-berry
+  version: 4.19.0
+  uri: https://buildpacks.cloudfoundry.org/dependencies/yarn-berry/yarn-berry_4.19.0_linux_noarch_any-stack_070ffef2.js
+  sha256: 070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163
+  cf_stacks:
+  - cflinuxfs4
+  - cflinuxfs5
+  source: https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js
+  source_sha256: 070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163
 include_files:
 - CHANGELOG
 - CONTRIBUTING.md
