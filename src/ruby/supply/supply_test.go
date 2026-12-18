@@ -68,7 +68,7 @@ var _ = Describe("Supply", func() {
 		mockCtrl = gomock.NewController(GinkgoT())
 
 		mockManifest = NewMockManifest(mockCtrl)
-		mockManifest.EXPECT().AllDependencyVersions("bundler").Return([]string{"1.17.2"}).AnyTimes()
+		mockManifest.EXPECT().AllDependencyVersions("bundler").Return([]string{"1.17.2", "2.7.2"}).AnyTimes()
 
 		mockInstaller = NewMockInstaller(mockCtrl)
 
@@ -126,6 +126,28 @@ var _ = Describe("Supply", func() {
 		})
 
 		It("installs bundler version matching constraint given", func() {
+			Expect(tempSupplier.InstallBundler()).To(Succeed())
+		})
+	})
+
+	Describe("InstallBundler with bundler 2.x BUNDLED WITH", func() {
+
+		var tempSupplier supply.Supplier
+
+		BeforeEach(func() {
+			tempSupplier = *supplier
+			mockStager := NewMockStager(mockCtrl)
+			tempSupplier.Stager = mockStager
+
+			mockInstaller.EXPECT().InstallDependency(libbuildpack.Dependency{Name: "bundler", Version: "2.7.2"}, gomock.Any())
+			mockStager.EXPECT().LinkDirectoryInDepDir(gomock.Any(), gomock.Any())
+			mockStager.EXPECT().DepDir().AnyTimes()
+
+			err := os.WriteFile(filepath.Join(buildDir, "Gemfile.lock"), []byte("BUNDLED WITH\n    2.4.0"), 0644)
+			Expect(err).NotTo(HaveOccurred())
+		})
+
+		It("installs bundler 2.x matching constraint given", func() {
 			Expect(tempSupplier.InstallBundler()).To(Succeed())
 		})
 	})
@@ -375,6 +397,23 @@ var _ = Describe("Supply", func() {
 
 				// Assert that the environment variables are set correctly.
 				expectedEnv := fmt.Sprintf("some/test-dir/vendor_bundle/%s/%s", engine, rubyEngineVersion)
+				actualEnv := os.Getenv("BUNDLE_PATH")
+				Expect(actualEnv).To(Equal(expectedEnv))
+			})
+		})
+
+		Describe("With Bundler version 4.x.x (future-proofing)", func() {
+			BeforeEach(func() {
+				mockVersions.EXPECT().GetBundlerVersion().Return("4.0.9", nil).AnyTimes()
+
+				mockStager.EXPECT().DepDir().Return("some/test-dir").AnyTimes()
+				mockStager.EXPECT().WriteEnvFile(gomock.Any(), gomock.Any()).Return(nil)
+			})
+
+			It("should use vendor_bundle path like bundler 2.x", func() {
+				Expect(tempSupplier.AddPostRubyGemsInstallDefaultEnv()).To(Succeed())
+
+				expectedEnv := "some/test-dir/vendor_bundle"
 				actualEnv := os.Getenv("BUNDLE_PATH")
 				Expect(actualEnv).To(Equal(expectedEnv))
 			})
@@ -1183,6 +1222,161 @@ var _ = Describe("Supply", func() {
 			It("does nothing", func() {
 				Expect(supplier.UpdateRubygems()).To(Succeed())
 			})
+		})
+	})
+
+	Describe("UpdateRubygems with rubygems >= 4", func() {
+		BeforeEach(func() {
+			mockManifest.EXPECT().AllDependencyVersions("rubygems").AnyTimes().Return([]string{"4.0.9"})
+			mockCommand.EXPECT().Output(gomock.Any(), "gem", "--version").AnyTimes().Return("3.4.19\n", nil)
+			mockVersions.EXPECT().VersionConstraint("3.4.19", ">= 4.0.9").AnyTimes().Return(false, nil)
+		})
+
+		It("updates rubygems without downloading bundler again", func() {
+			mockVersions.EXPECT().Engine().Return("ruby", nil)
+			// Exactly one InstallDependency call is expected, so a second one for
+			// bundler would fail the test.
+			mockInstaller.EXPECT().InstallDependency(gomock.Any(), gomock.Any()).Do(func(dep libbuildpack.Dependency, _ string) {
+				Expect(dep.Name).To(Equal("rubygems"))
+				Expect(dep.Version).To(Equal("4.0.9"))
+			})
+			mockCommand.EXPECT().Output(gomock.Any(), "ruby", "setup.rb")
+
+			Expect(supplier.UpdateRubygems()).To(Succeed())
+		})
+	})
+
+	Describe("EnsureBundler", func() {
+		var (
+			tempSupplier supply.Supplier
+			mockStager   *MockStager
+		)
+
+		BeforeEach(func() {
+			os.Unsetenv("BUNDLER_VERSION")
+			DeferCleanup(os.Unsetenv, "BUNDLER_VERSION")
+
+			mockVersions = NewMockVersions(mockCtrl)
+			mockVersions.EXPECT().Gemfile().AnyTimes().Return(filepath.Join(buildDir, "Gemfile"))
+			mockStager = NewMockStager(mockCtrl)
+			mockStager.EXPECT().DepDir().Return("some/test-dir").AnyTimes()
+			mockStager.EXPECT().DepsIdx().Return(depsIdx).AnyTimes()
+
+			tempSupplier = *supplier
+			tempSupplier.Versions = mockVersions
+			tempSupplier.Stager = mockStager
+		})
+
+		// installBundler runs InstallBundler for the given bundler, which records
+		// the version that EnsureBundler has to keep active.
+		installBundler := func(version string, linkCalls int) {
+			mockInstaller.EXPECT().InstallDependency(libbuildpack.Dependency{Name: "bundler", Version: version}, gomock.Any())
+			mockStager.EXPECT().LinkDirectoryInDepDir(filepath.Join("some/test-dir", "bundler", "bin"), "bin").Times(linkCalls)
+			Expect(tempSupplier.InstallBundler()).To(Succeed())
+		}
+
+		It("does nothing when the active bundler has the installed major version", func() {
+			installBundler("2.7.2", 2)
+			mockVersions.EXPECT().GetBundlerVersion().Return("2.7.2", nil)
+
+			Expect(tempSupplier.EnsureBundler()).To(Succeed())
+			Expect(os.Getenv("BUNDLER_VERSION")).To(BeEmpty())
+		})
+
+		It("does nothing for the next minor version of the same major", func() {
+			installBundler("2.7.2", 2)
+			mockVersions.EXPECT().GetBundlerVersion().Return("2.8.0", nil)
+
+			Expect(tempSupplier.EnsureBundler()).To(Succeed())
+			Expect(os.Getenv("BUNDLER_VERSION")).To(BeEmpty())
+		})
+
+		Context("a newer major bundler is active", func() {
+			// This is the case where Ruby already ships RubyGems 4, so UpdateRubygems
+			// has nothing to update, and also the case after setup.rb ran.
+			It("sets BUNDLER_VERSION to the installed bundler", func() {
+				installBundler("2.7.2", 2)
+				gomock.InOrder(
+					mockVersions.EXPECT().GetBundlerVersion().Return("4.0.9", nil),
+					mockVersions.EXPECT().GetBundlerVersion().Return("2.7.2", nil),
+				)
+				mockStager.EXPECT().WriteEnvFile("BUNDLER_VERSION", "2.7.2").Return(nil)
+
+				Expect(tempSupplier.EnsureBundler()).To(Succeed())
+				Expect(os.Getenv("BUNDLER_VERSION")).To(Equal("2.7.2"))
+			})
+
+			It("exports BUNDLER_VERSION in profile.d for the running app", func() {
+				installBundler("2.7.2", 2)
+				gomock.InOrder(
+					mockVersions.EXPECT().GetBundlerVersion().Return("4.0.9", nil),
+					mockVersions.EXPECT().GetBundlerVersion().Return("2.7.2", nil),
+				)
+				mockStager.EXPECT().WriteEnvFile("BUNDLER_VERSION", "2.7.2").Return(nil)
+				Expect(tempSupplier.EnsureBundler()).To(Succeed())
+
+				mockVersions.EXPECT().RubyEngineVersion().Return("3.4.0", nil)
+				var profile string
+				mockStager.EXPECT().WriteProfileD("ruby.sh", gomock.Any()).DoAndReturn(func(_, contents string) error {
+					profile = contents
+					return nil
+				})
+
+				Expect(tempSupplier.WriteProfileD("ruby")).To(Succeed())
+				Expect(profile).To(ContainSubstring("export BUNDLER_VERSION=${BUNDLER_VERSION:-2.7.2}"))
+			})
+
+			It("fails when the installed bundler is still not the active one", func() {
+				installBundler("2.7.2", 2)
+				mockVersions.EXPECT().GetBundlerVersion().Return("4.0.9", nil).Times(2)
+				mockStager.EXPECT().WriteEnvFile("BUNDLER_VERSION", "2.7.2").Return(nil)
+
+				Expect(tempSupplier.EnsureBundler()).To(MatchError(ContainSubstring("bundler 4.0.9 is still active")))
+			})
+
+			It("keeps an explicitly set BUNDLER_VERSION", func() {
+				Expect(os.Setenv("BUNDLER_VERSION", "2.4.0")).To(Succeed())
+				installBundler("2.7.2", 2)
+				mockVersions.EXPECT().GetBundlerVersion().Return("4.0.9", nil)
+
+				Expect(tempSupplier.EnsureBundler()).To(Succeed())
+				Expect(os.Getenv("BUNDLER_VERSION")).To(Equal("2.4.0"))
+				Expect(buffer.String()).To(ContainSubstring("BUNDLER_VERSION=2.4.0 is set"))
+			})
+		})
+
+		It("does not export BUNDLER_VERSION in profile.d when nothing was pinned", func() {
+			installBundler("2.7.2", 2)
+			mockVersions.EXPECT().GetBundlerVersion().Return("2.7.2", nil)
+			Expect(tempSupplier.EnsureBundler()).To(Succeed())
+
+			mockVersions.EXPECT().RubyEngineVersion().Return("3.4.0", nil)
+			var profile string
+			mockStager.EXPECT().WriteProfileD("ruby.sh", gomock.Any()).DoAndReturn(func(_, contents string) error {
+				profile = contents
+				return nil
+			})
+
+			Expect(tempSupplier.WriteProfileD("ruby")).To(Succeed())
+			Expect(profile).NotTo(ContainSubstring("BUNDLER_VERSION"))
+		})
+
+		Context("the app uses bundler 1.x", func() {
+			BeforeEach(func() {
+				Expect(os.WriteFile(filepath.Join(buildDir, "Gemfile.lock"), []byte("BUNDLED WITH\n    1.16.4"), 0644)).To(Succeed())
+			})
+
+			It("leaves bundler alone", func() {
+				// GetBundlerVersion and the second link are not expected.
+				installBundler("1.17.2", 1)
+
+				Expect(tempSupplier.EnsureBundler()).To(Succeed())
+				Expect(os.Getenv("BUNDLER_VERSION")).To(BeEmpty())
+			})
+		})
+
+		It("does nothing when no bundler was installed", func() {
+			Expect(tempSupplier.EnsureBundler()).To(Succeed())
 		})
 	})
 

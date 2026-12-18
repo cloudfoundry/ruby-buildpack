@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/cloudfoundry/libbuildpack"
@@ -79,6 +80,12 @@ type Supplier struct {
 	needsNode         bool
 	appHasGemfile     bool
 	appHasGemfileLock bool
+
+	// bundlerVersion is the manifest bundler installed by InstallBundler.
+	bundlerVersion string
+	// pinnedBundlerVersion is set by EnsureBundler when BUNDLER_VERSION had to
+	// be set so that bundlerVersion is the bundler that actually runs.
+	pinnedBundlerVersion string
 }
 
 func Run(s *Supplier) error {
@@ -151,6 +158,11 @@ func Run(s *Supplier) error {
 
 	if err := s.UpdateRubygems(); err != nil {
 		s.Log.Error("Unable to update rubygems: %s", err.Error())
+		return err
+	}
+
+	if err := s.EnsureBundler(); err != nil {
+		s.Log.Error("Unable to activate bundler: %s", err.Error())
 		return err
 	}
 
@@ -375,11 +387,11 @@ func (s *Supplier) InstallBundler() error {
 		matches = []string{"", "2"}
 	}
 
-	if strings.HasPrefix(matches[1], "2") {
-		return s.installBundler("2.x.x")
+	if strings.HasPrefix(matches[1], "1") {
+		return s.installBundler("1.x.x")
 	}
 
-	return s.installBundler("1.x.x")
+	return s.installBundler("2.x.x")
 }
 
 func (s *Supplier) InstallNode() error {
@@ -521,7 +533,7 @@ func (s *Supplier) VendorBundlePath() (string, error) {
 		return "", err
 	}
 
-	if strings.HasPrefix(bundlerVersion, "2.") {
+	if !strings.HasPrefix(bundlerVersion, "1.") {
 		return "vendor_bundle", nil
 	}
 
@@ -666,6 +678,72 @@ func (s *Supplier) UpdateRubygems() error {
 	return nil
 }
 
+// EnsureBundler makes the bundler installed from the manifest the one that
+// `bundle` runs. It must run after InstallRuby and UpdateRubygems.
+//
+// Installing or re-linking that bundler is not enough on its own. RubyGems 4.x
+// ships bundler 4.x as a default gem, either with Ruby 4.0 or after setup.rb,
+// and RubyGems resolves `bundle` to the highest bundler it can see unless
+// BUNDLER_VERSION or the lockfile selects another one. Ruby's own bin/bundle
+// can also replace the link to the buildpack's bundler.
+//
+// When the active major version differs from the installed one, this sets
+// BUNDLER_VERSION for staging and, through profile.d, for the running app.
+// Apps that use bundler 1.x are left unchanged, and so is an explicitly set
+// BUNDLER_VERSION.
+func (s *Supplier) EnsureBundler() error {
+	installed := s.bundlerVersion
+	if installed == "" || bundlerMajor(installed) < 2 {
+		return nil
+	}
+
+	// Ruby's own bin/bundle may have replaced the link.
+	if err := s.Stager.LinkDirectoryInDepDir(filepath.Join(s.Stager.DepDir(), "bundler", "bin"), "bin"); err != nil {
+		return err
+	}
+
+	active, err := s.Versions.GetBundlerVersion()
+	if err != nil {
+		return err
+	}
+	if bundlerMajor(active) == bundlerMajor(installed) {
+		return nil
+	}
+
+	if pinned := os.Getenv("BUNDLER_VERSION"); pinned != "" {
+		s.Log.Warning("BUNDLER_VERSION=%s is set, so bundler %s is running instead of the buildpack's bundler %s", pinned, active, installed)
+		return nil
+	}
+
+	s.Log.Debug("Bundler %s is active instead of the installed %s, setting BUNDLER_VERSION", active, installed)
+	if err := os.Setenv("BUNDLER_VERSION", installed); err != nil {
+		return err
+	}
+	if err := s.Stager.WriteEnvFile("BUNDLER_VERSION", installed); err != nil {
+		return err
+	}
+
+	active, err = s.Versions.GetBundlerVersion()
+	if err != nil {
+		return err
+	}
+	if active != installed {
+		return fmt.Errorf("bundler %s is still active after setting BUNDLER_VERSION=%s", active, installed)
+	}
+
+	s.pinnedBundlerVersion = installed
+	return nil
+}
+
+func bundlerMajor(version string) int {
+	major, _, _ := strings.Cut(version, ".")
+	n, err := strconv.Atoi(major)
+	if err != nil {
+		return -1
+	}
+	return n
+}
+
 type IndentedWriter struct {
 	w   io.Writer
 	pad string
@@ -792,7 +870,7 @@ func (s *Supplier) InstallGems() error {
 			return fmt.Errorf("could not read Bundled With version from gemfile.lock: %s", err)
 		}
 
-		if bundledWithVersion != bundlerVersion && strings.HasPrefix(bundledWithVersion, "2") {
+		if bundledWithVersion != bundlerVersion && !strings.HasPrefix(bundledWithVersion, "1") {
 			if err := s.removeIncompatibleBundledWithVersion(bundledWithVersion); err != nil {
 				return fmt.Errorf("could not remove Bundled With from end of "+
 					"gemfile.lock: %s", err)
@@ -1016,6 +1094,10 @@ bundle config BIN "$DEPS_DIR/%s/binstubs" > /dev/null
 		os.Getenv("BUNDLE_WITHOUT"),
 		depsIdx)
 
+	if s.pinnedBundlerVersion != "" {
+		scriptContents += fmt.Sprintf("\nexport BUNDLER_VERSION=${BUNDLER_VERSION:-%s}\n", s.pinnedBundlerVersion)
+	}
+
 	if s.appHasGemfile && s.appHasGemfileLock {
 		hasRails41, err := s.Versions.HasGemVersion("rails", ">=4.1.0.beta1")
 		if err != nil {
@@ -1105,6 +1187,7 @@ func (s *Supplier) installBundler(constraint string) error {
 		return err
 	}
 
+	s.bundlerVersion = version
 	return nil
 }
 

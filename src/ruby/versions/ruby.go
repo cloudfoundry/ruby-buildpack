@@ -48,14 +48,18 @@ type output struct {
 
 func (v *Versions) GetBundlerVersion() (string, error) {
 	stdout := bytes.NewBuffer(nil)
+	stderr := bytes.NewBuffer(nil)
 
 	cmd := exec.Command("bundle", "version")
 	cmd.Dir = filepath.Dir(v.Gemfile())
 	cmd.Stdout = stdout
+	cmd.Stderr = stderr
 
-	err := cmd.Run()
-	if err != nil {
-		return "", err
+	if err := cmd.Run(); err != nil {
+		if output := strings.TrimSpace(stderr.String()); output != "" {
+			return "", fmt.Errorf("bundle version: %w: %s", err, output)
+		}
+		return "", fmt.Errorf("bundle version: %w", err)
 	}
 
 	return parseBundlerVersion(stdout.String())

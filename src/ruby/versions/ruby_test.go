@@ -32,6 +32,60 @@ var _ = Describe("Ruby", func() {
 		Expect(err).ToNot(HaveOccurred())
 	})
 
+	Describe("GetBundlerVersion", func() {
+		// A fake `bundle` on the PATH keeps these tests independent of the
+		// bundler that is installed on the machine running them.
+		fakeBundle := func(script string) {
+			binDir, err := os.MkdirTemp("", "versions.fakebin")
+			Expect(err).ToNot(HaveOccurred())
+			DeferCleanup(os.RemoveAll, binDir)
+
+			Expect(os.WriteFile(filepath.Join(binDir, "bundle"), []byte("#!/bin/sh\n"+script+"\n"), 0755)).To(Succeed())
+
+			originalPath := os.Getenv("PATH")
+			Expect(os.Setenv("PATH", binDir+string(os.PathListSeparator)+originalPath)).To(Succeed())
+			DeferCleanup(os.Setenv, "PATH", originalPath)
+		}
+
+		It("returns the version printed by bundler 2.x", func() {
+			fakeBundle(`echo "Bundler version 2.7.2 (2025-09-09 commit b463ced1459)"`)
+
+			v := versions.New(tmpDir, depDir, mockManifest)
+			Expect(v.GetBundlerVersion()).To(Equal("2.7.2"))
+		})
+
+		It("returns the version printed by bundler 4.x", func() {
+			fakeBundle(`echo "4.0.20 (2026-12-18 commit unknown)"`)
+
+			v := versions.New(tmpDir, depDir, mockManifest)
+			Expect(v.GetBundlerVersion()).To(Equal("4.0.20"))
+		})
+
+		It("does not read the version from warnings that bundler prints to stderr", func() {
+			fakeBundle(`echo "warning: gem 1.2.3 is deprecated" >&2; echo "Bundler version 2.7.2 (2025-09-09 commit b463ced1459)"`)
+
+			v := versions.New(tmpDir, depDir, mockManifest)
+			Expect(v.GetBundlerVersion()).To(Equal("2.7.2"))
+		})
+
+		It("includes what bundler wrote to stderr when the command fails", func() {
+			fakeBundle(`echo "Could not find 'bundler' (2.7.2) required by BUNDLER_VERSION" >&2; exit 1`)
+
+			v := versions.New(tmpDir, depDir, mockManifest)
+			_, err := v.GetBundlerVersion()
+			Expect(err).To(MatchError(ContainSubstring("exit status 1")))
+			Expect(err).To(MatchError(ContainSubstring("Could not find 'bundler' (2.7.2) required by BUNDLER_VERSION")))
+		})
+
+		It("still reports the exit status when bundler wrote nothing to stderr", func() {
+			fakeBundle(`exit 3`)
+
+			v := versions.New(tmpDir, depDir, mockManifest)
+			_, err := v.GetBundlerVersion()
+			Expect(err).To(MatchError("bundle version: exit status 3"))
+		})
+	})
+
 	Describe("HasWindowsGemfileLock", func() {
 		Context("Gemfile.lock has only mingw/mswin platforms", func() {
 			BeforeEach(func() {
