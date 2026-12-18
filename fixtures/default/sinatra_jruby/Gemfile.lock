@@ -32,7 +32,7 @@ DEPENDENCIES
   webrick
 
 RUBY VERSION
-   ruby 3.1.7p0 (jruby 9.4.14.0)
+   ruby 3.4.12p0 (jruby 10.0.8.1)
 
 BUNDLED WITH
-   2.6.3
+   2.7.2

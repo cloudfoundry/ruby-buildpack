@@ -118,7 +118,7 @@ func testDefault(platform switchblade.Platform, fixtures string) func(*testing.T
 				Expect(logs).To(ContainLines(MatchRegexp(`Installing jruby \d+\.\d+\.\d+\.\d+`)))
 				// JRuby needs extra time to warm up after health check passes
 				// Increased to 5 minutes to accommodate slow/shared CI workers and cflinuxfs5 stack
-				Eventually(deployment, 5*time.Minute, 2*time.Second).Should(Serve(ContainSubstring("jruby 3.1.7")).WithEndpoint("/ruby"), logs.String())
+				Eventually(deployment, 5*time.Minute, 2*time.Second).Should(Serve(ContainSubstring("jruby 3.4.12")).WithEndpoint("/ruby"), logs.String())
 			})
 		})
 	}

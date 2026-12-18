@@ -81,16 +81,19 @@ func CopyBrats(rubyVersion string) *cutlass.App {
 	return cutlass.New(dir)
 }
 
-// jruby 9.4.X.X = ruby 3.1.X
+// jruby 10.0.X.X = ruby 3.4.X
+// jruby 10.1.X.X = ruby 4.0.X
 func rubyVersionFromJRubyVersion(jrubyVersion string) (string, error) {
-	jrubyVersionRegex := regexp.MustCompile(`^(9.\d+).\d+.\d+$`)
+	jrubyVersionRegex := regexp.MustCompile(`^(\d+\.\d+)\.\d+\.\d+$`)
 	version := jrubyVersionRegex.FindStringSubmatch(jrubyVersion)
 	if version == nil {
-		return "", fmt.Errorf("JRuby version is not of expected format: expected 9.X.X.X, got %s", jrubyVersion)
+		return "", fmt.Errorf("JRuby version is not of expected format: expected X.X.X.X, got %s", jrubyVersion)
 	}
 	switch version[1] {
-	case "9.4":
-		return "~>3.1", nil
+	case "10.0":
+		return "~>3.4", nil
+	case "10.1":
+		return "~>4.0", nil
 	default:
 		return "", fmt.Errorf("Unknown JRuby -> Ruby version mapping for JRuby version %s", jrubyVersion)
 	}
@@ -116,15 +119,15 @@ func CopyBratsJRuby(jrubyVersion string) *cutlass.App {
 }
 
 func createGemfileLockFile(jrubyVersion string, fixtureDir string) error {
-	jrubyVersionRegex := regexp.MustCompile(`^(9.\d+).\d+.\d+$`)
+	jrubyVersionRegex := regexp.MustCompile(`^(\d+\.\d+)\.\d+\.\d+$`)
 	version := jrubyVersionRegex.FindStringSubmatch(jrubyVersion)
 	if version == nil {
-		return fmt.Errorf("JRuby version is not of expected format: expected 9.X.X.X, got %s", jrubyVersion)
+		return fmt.Errorf("JRuby version is not of expected format: expected X.X.X.X, got %s", jrubyVersion)
 	}
 
 	var buffer []byte
 	switch version[1] {
-	case "9.3", "9.4":
+	case "10.0", "10.1":
 		buffer = []byte(`GEM
   remote: https://rubygems.org/
   specs:
@@ -147,6 +150,7 @@ func createGemfileLockFile(jrubyVersion string, fixtureDir string) error {
     webrick (1.7.0)
 
 PLATFORMS
+  java
   universal-java-1.8
 
 DEPENDENCIES
